@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>專屬籤筒抽籤</title>
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", sans-serif;
+      background: #fdf6e3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    /* 籤筒 */
+    .tube {
+      width: 100px;
+      height: 200px;
+      background: #8b4513;
+      border-radius: 50px 50px 0 0;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.4);
+    }
+
+    /* 籤（預設在籤筒裡） */
+    .stick {
+      width: 60px;
+      height: 150px;
+      background: #f9e4b7;
+      border: 2px solid #d2b48c;
+      border-radius: 5px;
+      position: absolute;
+      bottom: -150px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+      color: #333;
+    }
+
+    /* 抽出動畫 */
+    .drawn {
+      animation: drawStick 2s forwards;
+    }
+
+    @keyframes drawStick {
+      0% { bottom: -150px; }
+      70% { bottom: 30px; }
+      100% { bottom: 10px; }
+    }
+
+    /* 按鈕 */
+    button {
+      margin-top: 30px;
+      padding: 10px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background: #e74c3c;
+      color: white;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+
+    /* 抽獎結果 */
+    .result {
+      margin-top: 30px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #444;
+      display: none;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>✨ 星星的專屬獎池 ✨</h1>
+  <div class="tube">
+    <div class="stick" id="stick">???</div>
+  </div>
+  <button id="drawBtn" onclick="draw()">抽籤</button>
+  <div class="result" id="result"></div>
+
+  <script>
+    function draw() {
+      const stick = document.getElementById("stick");
+      const btn = document.getElementById("drawBtn");
+      const result = document.getElementById("result");
+
+      // 如果已抽過，直接返回
+      if (localStorage.getItem("hasDrawn")) return;
+
+      // 假裝有 10 種獎
+      const prizes = ["A獎","B獎","C獎","D獎","E獎","F獎","G獎","H獎","I獎","J獎"];
+      const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
+
+      // 加入動畫
+      stick.classList.add("drawn");
+
+      // 2 秒後顯示結果
+      setTimeout(() => {
+        stick.innerHTML = randomPrize;
+        result.innerHTML = `🎉 恭喜抽中 <span style="color:red;">9/22 晚餐兌換券</span>！（原為 ${randomPrize}）`;
+        result.style.display = "block";
+        btn.disabled = true;
+
+        // 存到 localStorage（確保刷新後還能看到）
+        localStorage.setItem("hasDrawn", "true");
+        localStorage.setItem("prize", randomPrize);
+      }, 2000);
+    }
+
+    // 頁面載入時檢查
+    window.onload = function() {
+      const stick = document.getElementById("stick");
+      const btn = document.getElementById("drawBtn");
+      const result = document.getElementById("result");
+
+      if (localStorage.getItem("hasDrawn")) {
+        const savedPrize = localStorage.getItem("prize");
+        stick.style.bottom = "10px";  // 直接顯示已抽出
+        stick.innerHTML = savedPrize;
+        result.innerHTML = `🎉 恭喜抽中 <span style="color:red;">9/22 晚餐兌換券</span>！（原為 ${savedPrize}）`;
+        result.style.display = "block";
+        btn.disabled = true;
+      }
+    }
+  </script>
+</body>
+</html>
